@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="registrationApp">
+<head>
+  <meta charset="UTF-8">
+  <title>User Registration</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="RegistrationController as regCtrl">
+
+  <div class="registration-card">
+    <h2><i class="fa fa-user-plus"></i> Create Account</h2>
+
+    <form name="registrationForm" ng-submit="regCtrl.submitForm(registrationForm)" novalidate>
+
+      <!-- Name -->
+      <div class="form-group" ng-class="{'has-error': registrationForm.name.$invalid && registrationForm.name.$touched}">
+        <label><i class="fa fa-user"></i> Full Name</label>
+        <input type="text" name="name" ng-model="regCtrl.user.name" required placeholder="John Doe">
+        <small class="error-msg" ng-show="registrationForm.name.$touched && registrationForm.name.$error.required">
+          Name is required
+        </small>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group" ng-class="{'has-error': registrationForm.email.$invalid && registrationForm.email.$touched}">
+        <label><i class="fa fa-envelope"></i> Email</label>
+        <input type="email" name="email" ng-model="regCtrl.user.email" required placeholder="example@mail.com">
+        <small class="error-msg" ng-show="registrationForm.email.$touched && registrationForm.email.$error.required">
+          Email is required
+        </small>
+        <small class="error-msg" ng-show="registrationForm.email.$touched && registrationForm.email.$error.email">
+          Invalid email format
+        </small>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group" ng-class="{'has-error': registrationForm.password.$invalid && registrationForm.password.$touched}">
+        <label><i class="fa fa-lock"></i> Password</label>
+        <div class="password-field">
+          <input type="{{regCtrl.showPassword ? 'text' : 'password'}}" name="password"
+                 ng-model="regCtrl.user.password"
+                 ng-change="regCtrl.checkStrength()"
+                 ng-required="true"
+                 ng-pattern="/^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$/"
+                 placeholder="At least 6 characters, letters & numbers">
+          <span class="toggle" ng-click="regCtrl.showPassword = !regCtrl.showPassword">
+            <i class="fa" ng-class="regCtrl.showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </span>
+        </div>
+
+        <div class="strength-meter">
+          <div class="bar {{regCtrl.strengthClass}}"></div>
+        </div>
+        <small class="strength-text">{{regCtrl.strengthMessage}}</small>
+
+        <small class="error-msg" ng-show="registrationForm.password.$touched && registrationForm.password.$error.required">
+          Password is required
+        </small>
+        <small class="error-msg" ng-show="registrationForm.password.$error.pattern">
+          Must contain at least 6 characters, including letters & numbers
+        </small>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group" ng-class="{'has-error': registrationForm.confirmPassword.$invalid && registrationForm.confirmPassword.$touched}">
+        <label><i class="fa fa-check-circle"></i> Confirm Password</label>
+        <input type="password" name="confirmPassword" ng-model="regCtrl.user.confirmPassword"
+               ng-required="true" pw-match="regCtrl.user.password" placeholder="Re-enter password">
+        <small class="error-msg"
+               ng-show="registrationForm.confirmPassword.$touched && registrationForm.confirmPassword.$error.required">
+          Confirm Password is required
+        </small>
+        <small class="error-msg"
+               ng-show="registrationForm.confirmPassword.$error.pwmatch">
+          Passwords do not match
+        </small>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" ng-disabled="registrationForm.$invalid">
+        <i class="fa fa-paper-plane"></i> Register
+      </button>
+    </form>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" ng-if="regCtrl.successMessage">
+    <i class="fa fa-check-circle"></i> {{ regCtrl.successMessage }}
+  </div>
+
+</body>
+</html>
